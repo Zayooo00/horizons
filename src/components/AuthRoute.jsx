@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import PropTypes from 'prop-types';
 
-import { UserAuth } from '../context/AuthContext.js';
+import { UserAuth } from '../context/AuthContext';
 
 export default function AuthRoute({ children }) {
   const { user, initializing } = UserAuth();

@@ -26,12 +26,16 @@ export default function ProtectedRoute({ children }) {
     }
   }, [user]);
 
-  if (initializing || isLoading) {
+  if (initializing) {
     return null;
   }
 
   if (!user) {
     return <Navigate to="/" />;
+  }
+
+  if (isLoading) {
+    return null;
   }
 
   if (
