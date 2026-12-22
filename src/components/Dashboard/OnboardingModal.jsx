@@ -17,10 +17,9 @@ import {
   FormErrorMessage,
   FormErrorIcon,
 } from '@chakra-ui/react';
-import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropTypes from 'prop-types';
 
-import { uploadUserInfo } from '../../services/profiles-service';
+import { uploadAvatar, uploadUserInfo } from '../../services/profiles-service';
 import { getUserFromLocalStorage } from '../../context/AuthContext';
 import Validator from '../../helpers/Validator';
 import {
@@ -58,8 +57,9 @@ export default function OnboardingModal({ setUserProfile }) {
         profile.lastName &&
         profile.username &&
         profile.description &&
-        avatar &&
-        !Object.values(errors).some((error) => error.length > 0)
+        !Object.entries(errors).some(
+          ([field, error]) => field !== 'avatar' && error.length > 0
+        )
       );
     };
     setIsValid(isFormValid());
@@ -68,23 +68,26 @@ export default function OnboardingModal({ setUserProfile }) {
     profile.lastName,
     profile.username,
     profile.description,
-    avatar,
     errors,
   ]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setIsSubmitting(true);
-    let downloadURL;
+    let downloadURL = '';
 
     if (avatar) {
-      const storage = getStorage();
-      const storageRef = ref(storage, `avatars/${currentUserId}`);
-      const response = await fetch(avatar);
-      const blob = await response.blob();
-
-      await uploadBytes(storageRef, blob);
-      downloadURL = await getDownloadURL(storageRef);
+      try {
+        downloadURL = await uploadAvatar(avatar, currentUserId);
+      } catch {
+        setAvatar(null);
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          avatar: 'Upload failed. Submit without it.',
+        }));
+        setIsSubmitting(false);
+        return;
+      }
     }
 
     uploadUserInfo(profile, downloadURL, currentUserId);
@@ -294,7 +297,7 @@ export default function OnboardingModal({ setUserProfile }) {
                 </FormErrorMessage>
               )}
             </FormControl>
-            <FormControl isRequired id="avatar" isInvalid={errors.avatar}>
+            <FormControl id="avatar" isInvalid={errors.avatar}>
               <FormLabel mt={2}>Avatar</FormLabel>
               <Input
                 type="file"
@@ -305,6 +308,7 @@ export default function OnboardingModal({ setUserProfile }) {
               <HStack alignItems="center" h={10}>
                 <Button
                   size="xs"
+                  flexShrink={0}
                   mr={{ base: 0, sm: 2, lg: 3 }}
                   color={'black'}
                   onClick={() => {
