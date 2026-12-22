@@ -8,7 +8,7 @@ if (!getApps().length) {
 }
 
 const HF_URL =
-  'https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell';
+  'https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-3-medium-diffusers';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
