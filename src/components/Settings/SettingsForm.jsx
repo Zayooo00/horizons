@@ -16,10 +16,13 @@ import {
   useToast,
 } from '@chakra-ui/react';
 import { useNavigate } from 'react-router-dom';
-import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 import HorizonsToast from '../HorizonsToast';
-import { updateUserInfo, getUserById } from '../../services/profiles-service';
+import {
+  getUserById,
+  updateUserInfo,
+  uploadAvatar,
+} from '../../services/profiles-service';
 import { getUserFromLocalStorage } from '../../context/AuthContext';
 import Validator from '../../helpers/Validator';
 import {
@@ -68,8 +71,9 @@ export default function SettingsForm() {
         profile.lastName &&
         profile.username &&
         profile.description &&
-        avatar &&
-        !Object.values(errors).some((error) => error.length > 0)
+        !Object.entries(errors).some(
+          ([field, error]) => field !== 'avatar' && error.length > 0
+        )
       );
     };
     setIsValid(isFormValid());
@@ -78,25 +82,27 @@ export default function SettingsForm() {
     profile.lastName,
     profile.username,
     profile.description,
-    avatar,
     errors,
   ]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setIsSubmitting(true);
-    let downloadURL;
+    let downloadURL = profile.avatar || '';
 
     if (avatar && isAvatarUpdated) {
-      const storage = getStorage();
-      const storageRef = ref(storage, `avatars/${currentUserId}`);
-      const response = await fetch(avatar);
-      const blob = await response.blob();
-
-      await uploadBytes(storageRef, blob);
-      downloadURL = await getDownloadURL(storageRef);
-    } else {
-      downloadURL = avatar;
+      try {
+        downloadURL = await uploadAvatar(avatar, currentUserId);
+      } catch {
+        setAvatar(downloadURL);
+        setIsAvatarUpdated(false);
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          avatar: 'Upload failed. You can save without a new avatar.',
+        }));
+        setIsSubmitting(false);
+        return;
+      }
     }
 
     updateUserInfo(currentUserId, { ...profile, avatar: downloadURL });
@@ -308,7 +314,7 @@ export default function SettingsForm() {
                 </FormErrorMessage>
               )}
             </FormControl>
-            <FormControl isRequired id="avatar" isInvalid={errors.avatar}>
+            <FormControl id="avatar" isInvalid={errors.avatar}>
               <FormLabel mt={2}>Avatar</FormLabel>
               <Input
                 type="file"
