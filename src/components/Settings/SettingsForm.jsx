@@ -98,7 +98,7 @@ export default function SettingsForm() {
         setIsAvatarUpdated(false);
         setErrors((prevErrors) => ({
           ...prevErrors,
-          avatar: 'Upload failed. You can save without a new avatar.',
+          avatar: 'Upload failed. Submit without it.',
         }));
         setIsSubmitting(false);
         return;
@@ -325,6 +325,7 @@ export default function SettingsForm() {
               <HStack alignItems="center" h={10}>
                 <Button
                   size="xs"
+                  flexShrink={0}
                   color={'black'}
                   onClick={() => {
                     fileInputRef.current.click();

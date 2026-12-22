@@ -83,7 +83,7 @@ export default function OnboardingModal({ setUserProfile }) {
         setAvatar(null);
         setErrors((prevErrors) => ({
           ...prevErrors,
-          avatar: 'Upload failed. You can continue without an avatar.',
+          avatar: 'Upload failed. Submit without it.',
         }));
         setIsSubmitting(false);
         return;
@@ -308,6 +308,7 @@ export default function OnboardingModal({ setUserProfile }) {
               <HStack alignItems="center" h={10}>
                 <Button
                   size="xs"
+                  flexShrink={0}
                   mr={{ base: 0, sm: 2, lg: 3 }}
                   color={'black'}
                   onClick={() => {
